@@ -1,14 +1,55 @@
 import OpenAI from "openai";
 
-// the newest OpenAI model is "gpt-4o" which was released May 13, 2024
-let openai: OpenAI | null = null;
-const HAS_API_KEY = !!process.env.OPENAI_API_KEY;
+// Multi-provider LLM support: Google AI Studio, Groq, HuggingFace
+let clients: { [key: string]: OpenAI } = {};
 
-function getOpenAI(): OpenAI {
-  if (!openai) {
-    openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY || "sk-demo" });
+function getClient(): OpenAI {
+  // Try providers in order: GOOGLE_AI, GROQ, HUGGINGFACE
+  if (process.env.GOOGLE_AI_API_KEY && !clients.google) {
+    clients.google = new OpenAI({
+      apiKey: process.env.GOOGLE_AI_API_KEY,
+      baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/",
+    });
   }
-  return openai;
+  
+  if (process.env.GROQ_API_KEY && !clients.groq) {
+    clients.groq = new OpenAI({
+      apiKey: process.env.GROQ_API_KEY,
+      baseURL: "https://api.groq.com/openai/v1",
+    });
+  }
+
+  if (process.env.HUGGINGFACE_API_KEY && !clients.hf) {
+    clients.hf = new OpenAI({
+      apiKey: process.env.HUGGINGFACE_API_KEY,
+      baseURL: "https://api-inference.huggingface.co/v1",
+    });
+  }
+
+  // Return first available client
+  if (clients.google) return clients.google;
+  if (clients.groq) return clients.groq;
+  if (clients.hf) return clients.hf;
+  
+  // Fallback to OpenAI if available
+  if (process.env.OPENAI_API_KEY) {
+    if (!clients.openai) {
+      clients.openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+    }
+    return clients.openai;
+  }
+
+  // Return a dummy client (will fail with clear error)
+  return new OpenAI({ apiKey: "sk-dummy" });
+}
+
+function getModel(): string {
+  // Use appropriate model based on available provider
+  if (process.env.GOOGLE_AI_API_KEY) return "gemini-2.0-flash";
+  if (process.env.GROQ_API_KEY) return "mixtral-8x7b-32768";
+  if (process.env.HUGGINGFACE_API_KEY) return "meta-llama/Llama-2-70b-chat-hf";
+  if (process.env.OPENAI_API_KEY) return "gpt-4o";
+  return "gpt-4o"; // Fallback
 }
 
 export interface BrandKitGeneration {
@@ -55,25 +96,9 @@ export interface WebsiteContent {
 }
 
 export async function generateBrandKit(businessDescription: string): Promise<BrandKitGeneration> {
-  if (!HAS_API_KEY) {
-    // Return a professional demo brand kit
-    return {
-      name: "Professional Brand",
-      primaryColor: "#3B82F6",
-      secondaryColor: "#6366F1",
-      accentColor: "#8B5CF6",
-      backgroundColor: "#FFFFFF",
-      textColor: "#1F2937",
-      headingFont: "Space Grotesk",
-      bodyFont: "Inter",
-      brandPersonality: "Modern, professional, and innovative. We focus on delivering high-quality solutions with attention to detail.",
-      logoPrompt: "A minimalist geometric logo representing growth and innovation",
-    };
-  }
-
   try {
-    const response = await getOpenAI().chat.completions.create({
-      model: "gpt-4o",
+    const response = await getClient().chat.completions.create({
+      model: getModel(),
       messages: [
         {
           role: "system",
@@ -101,19 +126,8 @@ export async function generateBrandKit(businessDescription: string): Promise<Bra
     const result = JSON.parse(response.choices[0].message.content || "{}");
     return result as BrandKitGeneration;
   } catch (e) {
-    // Fallback to demo brand kit if API fails
-    return {
-      name: "Professional Brand",
-      primaryColor: "#3B82F6",
-      secondaryColor: "#6366F1",
-      accentColor: "#8B5CF6",
-      backgroundColor: "#FFFFFF",
-      textColor: "#1F2937",
-      headingFont: "Space Grotesk",
-      bodyFont: "Inter",
-      brandPersonality: "Modern, professional, and innovative. We focus on delivering high-quality solutions with attention to detail.",
-      logoPrompt: "A minimalist geometric logo representing growth and innovation",
-    };
+    console.error("Brand kit generation error:", e);
+    throw e;
   }
 }
 
@@ -123,48 +137,9 @@ export async function generateWebsiteContent(
   targetAudience?: string,
   brandPersonality?: string
 ): Promise<WebsiteContent> {
-  // Demo content for when API key is not available
-  const demoContent: WebsiteContent = {
-    hero: {
-      headline: "Welcome to Your Business",
-      subheadline: "Deliver exceptional value to your customers with our comprehensive solutions.",
-      ctaText: "Get Started",
-      ctaLink: "#contact",
-    },
-    features: {
-      title: "Why Choose Us",
-      subtitle: "We deliver results that matter",
-      features: [
-        { title: "Expert Team", description: "Years of experience in our field", icon: "Users" },
-        { title: "Quality First", description: "We never compromise on quality", icon: "Star" },
-        { title: "24/7 Support", description: "Always here when you need us", icon: "Zap" },
-      ],
-    },
-    about: {
-      title: "Our Story",
-      description: "We're passionate about delivering the best solutions to our customers. Our team combines expertise, creativity, and dedication to help you achieve your goals.",
-    },
-    contact: {
-      title: "Get in Touch",
-      subtitle: "We'd love to hear from you",
-      email: "hello@example.com",
-      showForm: true,
-    },
-    cta: {
-      title: "Ready to Transform Your Business?",
-      subtitle: "Join thousands of satisfied customers",
-      buttonText: "Start Your Journey",
-      buttonLink: "#contact",
-    },
-  };
-
-  if (!HAS_API_KEY) {
-    return demoContent;
-  }
-
   try {
-    const response = await getOpenAI().chat.completions.create({
-      model: "gpt-4o",
+    const response = await getClient().chat.completions.create({
+      model: getModel(),
       messages: [
         {
           role: "system",
@@ -192,7 +167,8 @@ export async function generateWebsiteContent(
     const result = JSON.parse(response.choices[0].message.content || "{}");
     return result as WebsiteContent;
   } catch (e) {
-    return demoContent;
+    console.error("Content generation error:", e);
+    throw e;
   }
 }
 
@@ -202,17 +178,9 @@ export async function regenerateSectionContent(
   businessDescription?: string,
   brandPersonality?: string
 ): Promise<any> {
-  // Return slightly modified content if no API key
-  if (!HAS_API_KEY) {
-    return {
-      ...currentContent,
-      timestamp: new Date().toISOString(),
-    };
-  }
-
   try {
-    const response = await getOpenAI().chat.completions.create({
-      model: "gpt-4o",
+    const response = await getClient().chat.completions.create({
+      model: getModel(),
       messages: [
         {
           role: "system",
@@ -236,10 +204,8 @@ export async function regenerateSectionContent(
     const result = JSON.parse(response.choices[0].message.content || "{}");
     return result;
   } catch (e) {
-    return {
-      ...currentContent,
-      timestamp: new Date().toISOString(),
-    };
+    console.error("Section regeneration error:", e);
+    throw e;
   }
 }
 
@@ -255,51 +221,9 @@ export async function generateContentVariations(
     about: "about section content (2-3 paragraphs)",
   };
 
-  // Demo variations for when API key is not available
-  const demoVariations: Record<string, string[]> = {
-    headline: [
-      "Transform Your Business Today",
-      "Unlock Your Full Potential",
-      "Experience the Difference",
-      "Take Your Success Further",
-      "Elevate Your Brand",
-    ],
-    body: [
-      "We provide innovative solutions designed to help your business grow and succeed in today's competitive market.",
-      "Our team of experts is dedicated to delivering exceptional results that exceed your expectations.",
-      "With our comprehensive approach, we ensure your success from start to finish.",
-      "We combine cutting-edge technology with personalized service to meet your unique needs.",
-      "Your success is our mission, and we're committed to helping you achieve your goals.",
-    ],
-    cta: [
-      "Get Started Now",
-      "Learn More",
-      "Join Us Today",
-      "Take Action",
-      "Explore Now",
-    ],
-    about: [
-      "We're a team of passionate professionals dedicated to delivering exceptional value to our clients.",
-      "With years of industry expertise, we've helped thousands of businesses achieve their goals.",
-      "Our commitment to quality and innovation sets us apart in the marketplace.",
-      "We believe in building lasting relationships based on trust and mutual success.",
-      "Founded on principles of excellence, we continue to push boundaries and drive innovation.",
-    ],
-  };
-
-  if (!HAS_API_KEY) {
-    return demoVariations[type] || [
-      "Professional Option 1",
-      "Professional Option 2",
-      "Professional Option 3",
-      "Professional Option 4",
-      "Professional Option 5",
-    ];
-  }
-
   try {
-    const response = await getOpenAI().chat.completions.create({
-      model: "gpt-4o",
+    const response = await getClient().chat.completions.create({
+      model: getModel(),
       messages: [
         {
           role: "system",
@@ -319,7 +243,8 @@ export async function generateContentVariations(
     const result = JSON.parse(response.choices[0].message.content || '{"content":[]}');
     return result.content || [];
   } catch (e) {
-    return demoVariations[type] || [];
+    console.error("Content variations generation error:", e);
+    throw e;
   }
 }
 
@@ -328,20 +253,9 @@ export async function optimizeSEO(
   description: string,
   content: string
 ): Promise<{ title: string; description: string; keywords: string }> {
-  // Demo SEO suggestions
-  const demoSEO = {
-    title: title || "Professional Services | Your Company",
-    description: description || "Discover how we help businesses achieve their goals with innovative solutions and expert guidance.",
-    keywords: "business, solutions, services, professional, quality, innovation",
-  };
-
-  if (!HAS_API_KEY) {
-    return demoSEO;
-  }
-
   try {
-    const response = await getOpenAI().chat.completions.create({
-      model: "gpt-4o",
+    const response = await getClient().chat.completions.create({
+      model: getModel(),
       messages: [
         {
           role: "system",
@@ -365,6 +279,7 @@ export async function optimizeSEO(
     const result = JSON.parse(response.choices[0].message.content || "{}");
     return result;
   } catch (e) {
-    return demoSEO;
+    console.error("SEO optimization error:", e);
+    throw e;
   }
 }
