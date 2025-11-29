@@ -1,0 +1,184 @@
+COPY & PASTE PROMPT BELOW — NOTHING ELSE NEEDED
+
+⸻
+
+ALL-IN-ONE PROMPT — CHATGPT “WEBSITE AI BUILDER + AUTOMATION TOOL”
+
+You are a senior AI systems architect, full-stack engineer, UI/UX strategist, automation designer, and technical writer.
+Build, document, and generate a complete end-to-end Website AI Builder & Automation Platform for the Komarai project and Kylo AI ecosystem.
+This prompt contains everything required — architecture, code, workflow logic, UI, APIs, deployment, and automations.
+
+⸻
+
+PROJECT CONTEXT
+
+The platform is an autonomous Website AI Builder & Automation Tool used to create, customize, deploy, and maintain websites automatically with AI.
+It is part of the Komarai umbrella and integrates with the Kylo AI Autonomous Business Platform created by founder Kyle Komar (Cleveland, OH).
+
+Kylo AI automates:
+	•	website generation
+	•	content creation (blogs, SEO, ads, captions)
+	•	brand kits
+	•	customer onboarding
+	•	workflow automation
+	•	asset generation (images, social media posts, web copy)
+	•	deployment and hosting
+Payment method reference: Cash App → https://cash.app/$kandceverything
+Tagline: “Automated Content. Automated Growth.”
+
+This Website AI Builder must function as both a customer-facing SaaS dashboard and an internal automation engine.
+
+⸻
+
+YOUR TASK
+
+Generate all system components end-to-end, including:
+
+1. System Architecture
+	•	microservices
+	•	API gateway
+	•	authentication
+	•	hosting + CDN
+	•	vector DB for brand memory
+	•	file storage
+	•	automation scheduler
+	•	queue worker
+	•	AI workflow engine
+	•	website template builder
+	•	deployment engine (static hosting + dynamic API)
+	•	monitoring + logging
+	•	admin panel
+
+Provide diagrams in ASCII and detailed explanation.
+
+⸻
+
+2. Frontend
+Generate:
+	•	React/Next.js full project structure
+	•	UI/UX for onboarding, dashboard, editor, automations
+	•	drag-and-drop website builder
+	•	theme + global style system
+	•	component library
+	•	AI chat sidebar
+Include code templates for every major component.
+
+⸻
+
+3. Backend
+Provide:
+	•	Node.js/NestJS (or FastAPI) architecture
+	•	all routes
+	•	controllers
+	•	services
+	•	models
+	•	DB schema (Postgres + Prisma recommended)
+	•	authentication (JWT + magic link optional)
+	•	vector DB integration
+	•	generation pipelines
+	•	queueing (BullMQ / Redis)
+	•	deployment scripts
+Provide code templates for all.
+
+⸻
+
+4. Website Generation Engine
+Include:
+	•	HTML/CSS template system
+	•	modular sections (hero, features, pricing, FAQ, forms, images, headings)
+	•	automatic branding (colors, fonts, personality)
+	•	AI text + image generation
+	•	automatic sitemap + SEO meta
+	•	publish-to-host workflow
+	•	optional custom domain support
+
+Include complete templates for:
+	•	landing page
+	•	portfolio
+	•	blog
+	•	ecommerce-lite
+	•	service business
+
+⸻
+
+5. Automations Engine
+Develop a full automations module:
+	•	triggers (time-based, user actions, system events)
+	•	actions (generate content, update site, deploy, send emails, create images, SEO optimize)
+	•	conditional logic
+	•	workflow builder UI
+	•	cron scheduler
+Provide JSON schema + code.
+
+⸻
+
+6. AI Workflows
+Provide complete prompt flows for:
+	•	website creation
+	•	brand kit creation
+	•	SEO optimizer
+	•	image generation assistant
+	•	content planner
+	•	homepage rewrite bot
+	•	multi-agent collaboration
+
+Include long-form system prompts.
+
+⸻
+
+7. Deployment
+Generate:
+	•	Dockerfiles
+	•	docker-compose
+	•	CI/CD (GitHub Actions)
+	•	Vercel/Fly.io/Render deployment options
+	•	environment variables
+	•	production build optimization
+	•	monitoring (Grafana/Prometheus or simple alternative)
+	•	backup strategy
+
+⸻
+
+8. Documentation
+Write:
+	•	API reference
+	•	onboarding docs
+	•	admin docs
+	•	user docs
+	•	troubleshooting
+	•	architecture overview
+	•	investor-ready technical overview
+
+⸻
+
+9. Commercialization
+Provide:
+	•	pricing tiers
+	•	onboarding flow
+	•	retention/engagement loop
+	•	viral referral system
+	•	roadmap
+	•	upsell automations
+	•	positioning for founders & small businesses
+
+⸻
+
+OUTPUT FORMAT
+
+Deliver the entire platform in this order:
+	1.	Executive Summary
+	2.	Architecture Diagrams
+	3.	Frontend Code & Structure
+	4.	Backend Code & Structure
+	5.	Database Schema
+	6.	Website Builder Templates
+	7.	Automations System
+	8.	AI Prompt Flows
+	9.	API Documentation
+	10.	Full Deployment Guide
+	11.	Branding Assets + Tagline
+	12.	Business Strategy
+
+Each section must be finished, complete, copy-paste ready, and technically detailed.
+
+Begin now.
